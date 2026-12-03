@@ -26,9 +26,8 @@ public class Main {
         //player 1(O) -> 0
         //player 2(X) -> -1
         int role = -1; // X always start
-
-        boolean isSoloGame = true;
-        boolean is3RoundGame = true;
+        boolean isSoloPlayerGame = true;
+        boolean is3RoundGame = false;
         int roundCounter = 0;
         int[] winTracker = {1, 1, 1}; // 1 is tied
 
@@ -63,7 +62,8 @@ public class Main {
                         position = scanner.nextInt();
                         canChangeTile = validatePosition(position, board);
                     } catch (InputMismatchException e) {
-                        System.out.println(e.getMessage());
+                        System.out.println("Please Enter a valid number. ");
+                        scanner.nextLine();
                         continue;
                     } catch (ArrayIndexOutOfBoundsException e) {
                         System.out.println(e.getMessage());
@@ -82,34 +82,41 @@ public class Main {
                 } while (!canChangeTile);
             } else {
                 // computer turn
-
                 chooseRandomTile(role, board, remainingPositions);
             }
             updateRemainingPositions(board, remainingPositions);
-            if (isWinner(role, board)) { //Todo fix: X->Tie->Tie game should stop and x wins
-                                        //TODO fix : Tie->Tie->Tie game should stop
-                printBoard(board);
+            if (is3RoundGame) {
 
-                if (is3RoundGame) {
+                if (isWinner(role, board)) {
+                    printBoard(board);
                     winTracker[roundCounter] = role;
                     if (roundCounter >= 2) {
                         end3RoundGame(winTracker);
                         break;
                     }
-                    roundCounter++;
                     System.out.println(getRoleAsChar(role) + " wins this round.");
-                    //reset board
+                    roundCounter++;
                     board = resetBoard();
                     updateRemainingPositions(board, remainingPositions);
-                } else {
-                    System.out.println(getRoleAsChar(role) + " Wins the game!");
-                    break;
                 }
+                if (remainingPositions.isEmpty()) {
+                    if (roundCounter >= 2) {
+                        end3RoundGame(winTracker);
+                        break;
+                    }
+                    System.out.println("Tie Game!");
+                    roundCounter++;
+                    board = resetBoard();
+                    updateRemainingPositions(board, remainingPositions);
+                }
+
+            } else if (isWinner(role, board)) {
+                printBoard(board);
+                System.out.println(getRoleAsChar(role) + " Wins the game!");
+                break;
             } else if (remainingPositions.isEmpty()) {
-                roundCounter++;
                 System.out.println("Tie Game!");
-                board = resetBoard();
-                updateRemainingPositions(board, remainingPositions);
+                break;
             }
             role = changeRole(role);
 
@@ -280,7 +287,7 @@ public class Main {
 
                 if (counter % 3 == 0) {
                     System.out.println();
-                    System.out.println("___ ".repeat(3));
+                    System.out.println("---+".repeat(3));
                 } else {
                     System.out.print("|");
                 }
