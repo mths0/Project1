@@ -295,10 +295,10 @@ public class Main {
     }
 
     public static void printBoard(int[][] board) {
-        int counter = 0;
+        int counter = 1;
         for (int[] array : board) {
             for (int number : array) {
-                counter++;
+
 
                 if (number == 0) {
                     System.out.print(" O ");
@@ -308,13 +308,17 @@ public class Main {
                     System.out.print(" " + number + " ");
                 }
 
-                if (counter % 3 == 0) {
-                    System.out.println();
-                    System.out.println("---+".repeat(3));
-                } else {
+
+                if (counter == 1 || counter == 2 || counter == 4 || counter == 5 || counter == 7 || counter == 8) {
                     System.out.print("|");
                 }
+                if (counter == 3 || counter == 6) {
+                    System.out.println();
+                    System.out.println("---+---+---");
+                }
+                counter++;
             }
         }
+        System.out.println();
     }
 }
