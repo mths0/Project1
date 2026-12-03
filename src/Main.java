@@ -23,106 +23,129 @@ public class Main {
                 2 - O
                 """;
 
-        //player 1(O) -> 0
-        //player 2(X) -> -1
-        int role = -1; // X always start
-        boolean isSoloPlayerGame = true;
-        boolean is3RoundGame = false;
+
         int roundCounter = 0;
         int[] winTracker = {1, 1, 1}; // 1 is tied
-
-        int position = 0; //TODO change 0
-        int[][] board = {
-                {1, 2, 3},
-                {4, 5, 6},
-                {7, 8, 9}
-        };
-        ArrayList<Integer> remainingPositions = new ArrayList<>(Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9));
-
-//TODO game settings
-//        int userInput = takeIntInput(1, 2, modesMessage, scanner);
-//        int userInput = takeIntInput(1, 2, RoundsModeMessage, scanner);
-//        userInput = takeIntInput(1, 2, RoleMessage, scanner);
-        int userRule = role;
-        int computerRole = changeRole(role);
+        int input;
+        do {
 
 
-        while (true) {
+            int userInput = takeIntInput(1, 2, modesMessage, scanner);
+            boolean isSoloPlayerGame = setGameMode(userInput);
 
-            boolean canChangeTile = false;
-            if (userRule == role) {
-                do {
-                    if (is3RoundGame) {
-                        System.out.println("Round " + (roundCounter + 1) + " / 3");
-                    }
-                    printBoard(board);
+            userInput = takeIntInput(1, 2, RoundsModeMessage, scanner);
+            boolean is3RoundGame = setRoundMode(userInput);
 
-                    try {
-                        printRole(role, "Enter a position to change: ");
-                        position = scanner.nextInt();
-                        canChangeTile = validatePosition(position, board);
-                    } catch (InputMismatchException e) {
-                        System.out.println("Please Enter a valid number. ");
-                        scanner.nextLine();
-                        continue;
-                    } catch (ArrayIndexOutOfBoundsException e) {
-                        System.out.println(e.getMessage());
-                        continue;
-                    } catch (Exception e) {
-                        System.out.println(e.getMessage());
+            userInput = takeIntInput(1, 2, RoleMessage, scanner);
+            int userRole = setRole(userInput);
+            int computerRole = changeRole(userRole);
 
-                    }
 
-                    if (canChangeTile) {
-                        changeTile(role, position, board);
+            //player 1(O) -> 0
+            //player 2(X) -> -1
+            int role = -1; // X always start
+
+            int position = 0; //TODO change 0
+            int[][] board = {
+                    {1, 2, 3},
+                    {4, 5, 6},
+                    {7, 8, 9}
+            };
+            ArrayList<Integer> remainingPositions = new ArrayList<>(Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9));
+
+
+            while (true) {
+
+                boolean canChangeTile = false;
+                if (isSoloPlayerGame && userRole != role) {// computer turn
+                    chooseRandomTile(role, board, remainingPositions);
+                } else {
+                    do {
+                        if (is3RoundGame) {
+                            System.out.println("Round " + (roundCounter + 1) + " / 3");
+                        }
+                        printBoard(board);
+
+                        try {
+                            printRole(role, "Enter a position to change: ");
+                            position = scanner.nextInt();
+                            canChangeTile = validatePosition(position, board);
+                        } catch (InputMismatchException e) {
+                            System.out.println("Please Enter a valid number. ");
+                            scanner.nextLine();
+                            continue;
+                        } catch (ArrayIndexOutOfBoundsException e) {
+                            System.out.println(e.getMessage());
+                            continue;
+                        } catch (Exception e) {
+                            System.out.println(e.getMessage());
+                        }
+
+                        if (canChangeTile) {
+                            changeTile(role, position, board);
+                            updateRemainingPositions(board, remainingPositions);
+                        } else {
+                            System.out.println("This position is already taken.");
+                        }
+                    } while (!canChangeTile);
+                }
+                updateRemainingPositions(board, remainingPositions);
+                if (is3RoundGame) {
+
+                    if (isWinner(role, board)) {
+                        printBoard(board);
+                        winTracker[roundCounter] = role;
+                        if (roundCounter >= 2) {
+                            end3RoundGame(winTracker);
+                            break;
+                        }
+                        System.out.println(getRoleAsChar(role) + " wins this round.");
+                        roundCounter++;
+                        board = resetBoard();
                         updateRemainingPositions(board, remainingPositions);
-                    } else {
-                        System.out.println("This position is already taken.");
                     }
-                } while (!canChangeTile);
-            } else {
-                // computer turn
-                chooseRandomTile(role, board, remainingPositions);
-            }
-            updateRemainingPositions(board, remainingPositions);
-            if (is3RoundGame) {
+                    if (remainingPositions.isEmpty()) {
+                        if (roundCounter >= 2) {
+                            end3RoundGame(winTracker);
+                            break;
+                        }
+                        System.out.println("Tie Game!");
+                        roundCounter++;
+                        board = resetBoard();
+                        updateRemainingPositions(board, remainingPositions);
+                    }
 
-                if (isWinner(role, board)) {
+                } else if (isWinner(role, board)) {
                     printBoard(board);
-                    winTracker[roundCounter] = role;
-                    if (roundCounter >= 2) {
-                        end3RoundGame(winTracker);
-                        break;
-                    }
-                    System.out.println(getRoleAsChar(role) + " wins this round.");
-                    roundCounter++;
-                    board = resetBoard();
-                    updateRemainingPositions(board, remainingPositions);
-                }
-                if (remainingPositions.isEmpty()) {
-                    if (roundCounter >= 2) {
-                        end3RoundGame(winTracker);
-                        break;
-                    }
+                    System.out.println(getRoleAsChar(role) + " Wins the game!");
+                    break;
+                } else if (remainingPositions.isEmpty()) {
                     System.out.println("Tie Game!");
-                    roundCounter++;
-                    board = resetBoard();
-                    updateRemainingPositions(board, remainingPositions);
+                    break;
                 }
+                role = changeRole(role);
 
-            } else if (isWinner(role, board)) {
-                printBoard(board);
-                System.out.println(getRoleAsChar(role) + " Wins the game!");
-                break;
-            } else if (remainingPositions.isEmpty()) {
-                System.out.println("Tie Game!");
-                break;
+
             }
-            role = changeRole(role);
+            input = takeIntInput(1, -1, "Press 1 to play again or -1 to exit? ", scanner);
+        } while (input != -1);
 
+    }
 
-        }
+    private static boolean setGameMode(int userInput) {
+        if (userInput == 1)
+            return true;
+        return false;
+    }
 
+    private static int setRole(int role) {
+        if (role == 1)
+            return -1;
+        return 0;
+    }
+
+    private static boolean setRoundMode(int userInput) {
+        return userInput == 1 ? false : true; // 1-one round, 2-three rounds
     }
 
     private static void end3RoundGame(int[] winTrack) {
