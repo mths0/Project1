@@ -5,7 +5,6 @@ public class Main {
 
         Scanner scanner = new Scanner(System.in);
 
-        // dialog
         String modesMessage = """
                 Do you want to play against the computer?
                 1 - Yes
@@ -30,8 +29,11 @@ public class Main {
                 """;
 
 
+        // for 3 round game
         int roundCounter = 0;
         int[] winTracker = {1, 1, 1}; // 1 is tie game
+
+
         int input;
         do {
 
@@ -42,7 +44,7 @@ public class Main {
             userInput = takeIntInput(1, 2, roundsModeMessage, scanner);
             boolean is3RoundGame = setRoundMode(userInput);
 
-            userInput = takeIntInput(1, 2, roleMessage, scanner);
+            userInput = isSoloPlayerGame ? takeIntInput(1, 2, roleMessage, scanner) : 1;
             int userRole = setRole(userInput);
 
 
@@ -61,21 +63,24 @@ public class Main {
 
             while (true) {
 
-                boolean canChangeTile = false;
-                if (isSoloPlayerGame && userRole != currentRole) {// computer turn
+                boolean isTileAvailable = false;
+                if (isSoloPlayerGame && userRole != currentRole) { // computer turn
                     chooseRandomTile(currentRole, board, remainingPositions);
                     updateRemainingPositions(board, remainingPositions);
                 } else {
                     do {
+
                         if (is3RoundGame) {
                             System.out.println("Round " + (roundCounter + 1) + " / 3");
                         }
                         printBoard(board);
 
                         try {
+
                             printRole(currentRole, "Enter a position to change: ");
                             position = scanner.nextInt();
-                            canChangeTile = isValidPosition(position, board);
+                            isTileAvailable = isValidPosition(position, board);
+
                         } catch (InputMismatchException e) {
                             System.out.println("Please Enter a valid number. ");
                             scanner.nextLine();
@@ -87,13 +92,13 @@ public class Main {
                             System.out.println(e.getMessage());
                         }
 
-                        if (canChangeTile) {
+                        if (isTileAvailable) {
                             changeTile(currentRole, position, board);
                             updateRemainingPositions(board, remainingPositions);
                         } else {
                             System.out.println("This position is already taken.");
                         }
-                    } while (!canChangeTile);
+                    } while (!isTileAvailable);
                 }
 
                 if (is3RoundGame) {
@@ -101,7 +106,7 @@ public class Main {
                     if (isWinner(currentRole, board)) {
                         printBoard(board);
                         winTracker[roundCounter] = currentRole;
-                        if (roundCounter >= 2) {
+                        if (roundCounter == 2) {
                             end3RoundGame(winTracker);
                             break;
                         }
@@ -111,7 +116,7 @@ public class Main {
                         updateRemainingPositions(board, remainingPositions);
                     }
                     if (remainingPositions.isEmpty()) {
-                        if (roundCounter >= 2) {
+                        if (roundCounter == 2) {
                             end3RoundGame(winTracker);
                             break;
                         }
